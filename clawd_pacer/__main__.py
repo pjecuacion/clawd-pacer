@@ -27,11 +27,15 @@ def main() -> None:
     if problem:
         _fail(problem)
     from clawd_pacer.single_instance import InstanceLock
+    from clawd_pacer.summon import SummonSignal
     lock = InstanceLock()
+    summon = SummonSignal()
     if lock.already_running:
-        return                      # another Clawd is already on screen
+        summon.fire()               # ask the running Clawd to come into view
+        return
     from clawd_pacer.app import App
-    App().run()
+    App(summon).run()
+    summon.release()
     lock.release()
 
 

@@ -10,10 +10,12 @@ from clawd_pacer.credentials import CredentialsError, load_token
 from clawd_pacer.personality import Action, Personality
 from clawd_pacer.player import Player
 from clawd_pacer.status import Status, build_status, error_status
+from clawd_pacer.summon import SummonSignal
 from clawd_pacer.usage_client import UsageError, fetch_usage
 from clawd_pacer.window import Callbacks, PetWindow
 
 CHATTER_CHECK_MS = 30_000
+SUMMON_CHECK_MS = 500
 EVENT_GAP_MS = 3_500     # space out several reactions so each can be read
 
 
@@ -27,8 +29,9 @@ def get_status() -> Status:
 
 
 class App:
-    def __init__(self):
+    def __init__(self, summon: SummonSignal):
         rng = random.Random()
+        self.summon = summon
         self.root = tk.Tk()
         self.results: "queue.Queue[Status]" = queue.Queue()
         self.personality = Personality(rng)
@@ -70,7 +73,15 @@ class App:
                 self.root.after(i * EVENT_GAP_MS, self._do, action)
         self.root.after(500, self._drain)
 
+    def _summon_loop(self) -> None:
+        """start-clawd.bat was run again: come back into view and wave."""
+        if self.summon.was_fired():
+            self.window.come_back()
+            self.window.act("Here I am!", "wave")
+        self.root.after(SUMMON_CHECK_MS, self._summon_loop)
+
     def run(self) -> None:
+        self._summon_loop()
         self._poll_loop()
         self._chatter_loop()
         self._drain()

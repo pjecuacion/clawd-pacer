@@ -128,3 +128,20 @@ Choices (user, 2026-10-05): rare chatter (~1/hour), synth sounds, quiet hours 22
   Then installed from E:\Git\clawd-pacer (shortcut now points there).
 - Found during build: Git Bash rewrote `>nul` to `>/dev/null` in the .bat; fixed + .gitattributes forces CRLF for .bat.
 - Not verified: Mac/Linux message on a real Mac (unit-tested only); fresh PC without Python.
+
+---
+# Fix BUG-001 (v0.3.1): Clawd lost off screen
+
+## Steps
+- [x] 1. `screen.py` (is_lost, corner_spot, work_area) + `_keep_on_screen` loop in window.py
+- [x] 2. `summon.py`; second launch calls the running Clawd back
+- [x] 3. Bug test, bug docs, README, requirements, changelogs, version 0.3.1
+
+## Test strategy
+- What: lost/not-lost (resolution shrink, half past edge, 2nd monitor), corner spot, real monitor API, summon event.
+- How: pytest with an injected fake monitor lookup; Windows-only tests use a unique event name.
+- Where: `tests/bugs/BUG-001-offscreen.test.py`.
+
+## Review
+- 71/71 tests pass. Live check: off-screen window returned in < 3 s; relaunch summoned it.
+- Not verified: an actual resolution change (simulated by moving the window off screen instead).

@@ -1,5 +1,16 @@
 # Changelog (technical)
 
+## [0.3.1] - 2026-10-14
+- Files added: clawd_pacer/screen.py (point_on_a_monitor, work_area, corner_spot, is_lost),
+  clawd_pacer/summon.py (SummonSignal: auto-reset named event "Local\ClawdPacerSummon"),
+  tests/bugs/BUG-001-offscreen.test.py, docs/bugs/{log,BUG-001}.md
+- Files changed: window.py (_place_bottom_right -> _place_in_corner using SPI_GETWORKAREA;
+  new come_back(); _keep_on_screen loop every 2 s), app.py (App(summon) + _summon_loop every 500 ms),
+  __main__.py (2nd launch fires the summon event before exiting).
+- Lost = window centre not on any monitor (MonitorFromPoint, MONITOR_DEFAULTTONULL), so multi-monitor is fine.
+- Process stays DPI-unaware; ctypes calls run in the same process so coordinates match Tk's.
+- Migration: none. An already-running old Clawd must be quit once (Task Manager) to pick this up.
+
 ## [0.3.0] - 2026-10-05
 - Files added: clawd_pacer/{install,platform_check,single_instance}.py, scripts/install.bat, .gitattributes,
   tests/unit/{install-helpers,platform-instance}.test.py

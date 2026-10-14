@@ -1,5 +1,12 @@
 # Changelog (plain)
 
+## [0.3.1] - 2026-10-14
+### Fixed
+- Clawd no longer gets lost after you change screen resolution or unplug a monitor.
+  It checks every 2 seconds and hops back to the bottom-right corner if it's off screen.
+- Running `start-clawd.bat` while Clawd is already running now calls it back to the corner
+  (it waves and says "Here I am!") instead of doing nothing.
+
 ## [0.3.0] - 2026-10-05
 ### Added
 - One-click installer (`scripts\install.bat`): sets everything up, makes Clawd start with Windows, and starts it.

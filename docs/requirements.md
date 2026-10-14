@@ -15,6 +15,8 @@
 11. Event reactions: daily greeting, over pace, back on pace, day won, weekly reset.
 12. Installable by other Windows users with one double-click; no hard-coded paths; uninstall supported.
 13. Only one instance runs at a time. Unsupported setups get a plain-English message, never a traceback.
+14. Clawd must never stay off screen: after a resolution/monitor change it returns to the bottom-right corner,
+    and launching it again while it runs calls it back into view (BUG-001).
 
 ## How to run
 - Double-click `scripts/install.bat` once (sets up, adds to Startup, starts). Later: `scripts/start-clawd.bat`.

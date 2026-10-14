@@ -10,6 +10,7 @@ from typing import Callable
 from clawd_pacer.animator import TICK_MS, Animator
 from clawd_pacer.bubble import clear_bubble, draw_bubble
 from clawd_pacer.config import BUBBLE_SECONDS
+from clawd_pacer.screen import corner_spot, is_lost, work_area
 from clawd_pacer.sprite import COLS, ROWS, draw_clawd
 from clawd_pacer.status import Status
 
@@ -21,6 +22,7 @@ BUBBLE_H = 64            # space reserved above Clawd for the bubble
 SPRITE_X = (WIDTH - COLS * PX) // 2
 SPRITE_Y = BUBBLE_H + 10
 CLICK_SLOP = 4           # moved less than this = a click (poke), not a drag
+SCREEN_CHECK_MS = 2000   # how often to make sure Clawd is still on a screen
 
 
 @dataclass(frozen=True)
@@ -50,7 +52,8 @@ class PetWindow:
         self.label.pack(fill="x")
         self._menu()
         self._mouse_bindings()
-        self._place_bottom_right()
+        self._place_in_corner()
+        self._keep_on_screen()
         self._animate()
 
     def show(self, status: Status) -> None:
@@ -65,6 +68,19 @@ class PetWindow:
             self.root.after_cancel(self._bubble_job)
         self._bubble_job = self.root.after(BUBBLE_SECONDS * 1000,
                                            lambda: clear_bubble(self.canvas))
+
+    def come_back(self) -> None:
+        """Jump to the bottom-right corner and pop to the front."""
+        self._place_in_corner()
+        self.root.lift()
+        self.root.attributes("-topmost", True)
+
+    def _keep_on_screen(self) -> None:
+        """After a resolution or monitor change, rescue Clawd if it's off screen."""
+        r = self.root
+        if is_lost(r.winfo_x(), r.winfo_y(), r.winfo_width(), r.winfo_height()):
+            self._place_in_corner()
+        r.after(SCREEN_CHECK_MS, self._keep_on_screen)
 
     def _animate(self) -> None:
         pose, dy = self.animator.tick()
@@ -101,8 +117,8 @@ class PetWindow:
         if abs(e.x_root - sx) < CLICK_SLOP and abs(e.y_root - sy) < CLICK_SLOP:
             self.cb.poke()
 
-    def _place_bottom_right(self) -> None:
+    def _place_in_corner(self) -> None:
         self.root.update_idletasks()
-        x = self.root.winfo_screenwidth() - WIDTH - 40
-        y = self.root.winfo_screenheight() - self.root.winfo_height() - 90
+        x, y = corner_spot(work_area(), self.root.winfo_width(),
+                           self.root.winfo_height())
         self.root.geometry(f"+{x}+{y}")

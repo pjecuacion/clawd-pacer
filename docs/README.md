@@ -38,6 +38,10 @@ If you move the folder later, just run `install.bat` again.
 | No weekly limit found - needs a Pro/Max plan | Your account has no weekly limit to pace. |
 | Can't reach Claude right now | Internet is down or Claude is having issues. It retries every 5 minutes. |
 
+## Can't find Clawd?
+Double-click `scripts\start-clawd.bat`. If Clawd is already running it hops back to the bottom-right corner
+and waves. It also does this by itself within 2 seconds if a resolution or monitor change pushes it off screen.
+
 ## Uninstall
 Right-click Clawd > Quit, run `scripts\install.bat --uninstall`, then delete the folder.
 
