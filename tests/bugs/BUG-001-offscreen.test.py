@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from clawd_pacer.screen import corner_spot, is_lost
+from clawd_pacer.screen import corner_spot, is_lost, should_rescue
 
 win_only = pytest.mark.skipif(not sys.platform.startswith("win"), reason="Windows API")
 
@@ -43,6 +43,14 @@ def test_corner_spot_is_inside_work_area():
 
 def test_corner_spot_never_goes_past_top_left():
     assert corner_spot((0, 0, 100, 100), 170, 250) == (0, 0)
+
+
+def test_hidden_or_tiny_window_needs_rescue():
+    on = only_box(0, 0, 1920, 1080)
+    assert should_rescue(False, 100, 100, 170, 250, on)
+    assert should_rescue(True, 100, 100, 8, 8, on)
+    assert should_rescue(True, 3500, 1900, 170, 250, on)
+    assert not should_rescue(True, 1700, 800, 170, 250, on)
 
 
 @win_only

@@ -1,5 +1,18 @@
 # Changelog (technical)
 
+## [0.4.0] - 2026-10-16
+- Files added: clawd_pacer/tray.py (TrayIcon via Shell_NotifyIconW, no extra packages),
+  tests/unit/tray-menu.test.py, docs/bugs/BUG-002.md
+- Files changed: app.py (tray for the whole run; _bring_back shared by the tray and the summon event;
+  tip follows status line 1), window.py (come_back toggles topmost and calls place_topmost so a stale
+  Tk position cannot leave the HWND behind; rescue uses GetWindowRect), screen.py (window_box,
+  should_rescue, place_topmost).
+- Tray clicks arrive at a hidden window on the Tk thread (class "ClawdPacerTray"). Left-click and
+  "Show Clawd" call come_back + wave. WM_DISPLAYCHANGE calls come_back with no wave.
+- Icon is drawn from the sprite (32x32 BGRA). If Explorer is not up yet, NIM_ADD retries every 2 s.
+- Migration: quit the already-running Clawd once (Task Manager, or the new tray icon after restart)
+  so this process replaces it. A second launch of an old build still only summons; it has no tray.
+
 ## [0.3.1] - 2026-10-14
 - Files added: clawd_pacer/screen.py (point_on_a_monitor, work_area, corner_spot, is_lost),
   clawd_pacer/summon.py (SummonSignal: auto-reset named event "Local\ClawdPacerSummon"),

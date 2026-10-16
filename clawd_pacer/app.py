@@ -11,6 +11,7 @@ from clawd_pacer.personality import Action, Personality
 from clawd_pacer.player import Player
 from clawd_pacer.status import Status, build_status, error_status
 from clawd_pacer.summon import SummonSignal
+from clawd_pacer.tray import TrayActions, TrayIcon
 from clawd_pacer.usage_client import UsageError, fetch_usage
 from clawd_pacer.window import Callbacks, PetWindow
 
@@ -40,7 +41,11 @@ class App:
             refresh=self.refresh, quit=self.root.destroy,
             poke=lambda: self._do(self.personality.poke()),
             mute=self._set_mute))
-        self.window.show(error_status("checking..."))
+        self.tray = TrayIcon(self.root.after, TrayActions(
+            show=self._bring_back, refresh=self.refresh,
+            toggle_mute=self._toggle_mute, is_muted=lambda: self.player.muted,
+            quit=self.root.destroy, display_changed=self.window.come_back))
+        self._apply_status(error_status("checking..."))
 
     def refresh(self) -> None:
         threading.Thread(target=lambda: self.results.put(get_status()),
@@ -48,6 +53,19 @@ class App:
 
     def _set_mute(self, muted: bool) -> None:
         self.player.muted = muted
+        self.window.muted.set(muted)
+
+    def _toggle_mute(self) -> None:
+        self._set_mute(not self.player.muted)
+
+    def _bring_back(self) -> None:
+        """Corner, front, and a wave — from the tray icon or a second launch."""
+        self.window.come_back()
+        self.window.act("Here I am!", "wave")
+
+    def _apply_status(self, status: Status) -> None:
+        self.window.show(status)
+        self.tray.set_tip(f"Clawd Pacer — {status.line1}")
 
     def _do(self, action: Action) -> None:
         self.window.act(action.text, action.pose)
@@ -67,22 +85,31 @@ class App:
     def _drain(self) -> None:
         while not self.results.empty():
             status = self.results.get()
-            self.window.show(status)
+            self._apply_status(status)
             actions = self.personality.on_status(status, datetime.now())
             for i, action in enumerate(actions):
                 self.root.after(i * EVENT_GAP_MS, self._do, action)
         self.root.after(500, self._drain)
 
+    def _tray_loop(self) -> None:
+        """Pick up tray clicks. Windows delivers them off Tk's own callback path."""
+        self.tray.flush()
+        self.root.after(100, self._tray_loop)
+
     def _summon_loop(self) -> None:
         """start-clawd.bat was run again: come back into view and wave."""
         if self.summon.was_fired():
-            self.window.come_back()
-            self.window.act("Here I am!", "wave")
+            self._bring_back()
         self.root.after(SUMMON_CHECK_MS, self._summon_loop)
 
     def run(self) -> None:
+        self.tray.add()
+        self._tray_loop()
         self._summon_loop()
         self._poll_loop()
         self._chatter_loop()
         self._drain()
-        self.root.mainloop()
+        try:
+            self.root.mainloop()
+        finally:
+            self.tray.remove()

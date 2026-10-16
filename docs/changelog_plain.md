@@ -1,5 +1,12 @@
 # Changelog (plain)
 
+## [0.4.0] - 2026-10-16
+### Added
+- Clawd now sits in the system tray (the ^ arrow by the clock). Click the icon, or right-click it
+  and choose **Show Clawd**, and it hops back to the bottom-right corner and waves.
+- The tray menu also has Refresh, Mute sounds, and Quit, so you can still do those when the window is lost.
+- Changing the screen resolution brings Clawd back to the corner right away.
+
 ## [0.3.1] - 2026-10-14
 ### Fixed
 - Clawd no longer gets lost after you change screen resolution or unplug a monitor.

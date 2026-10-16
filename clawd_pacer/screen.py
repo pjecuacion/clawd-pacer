@@ -40,3 +40,66 @@ def is_lost(x: int, y: int, width: int, height: int,
             on_monitor: Callable[[int, int], bool] = point_on_a_monitor) -> bool:
     """Lost = the middle of the window is not on any screen."""
     return not on_monitor(x + width // 2, y + height // 2)
+
+
+GA_ROOT = 2
+MIN_SIDE = 20          # smaller than this, the pet cannot be seen or grabbed
+HWND_TOPMOST = -1
+SWP_SHOWWINDOW = 0x0040
+SWP_NOACTIVATE = 0x0010
+
+
+def toplevel_hwnd(tk_id: int) -> int:
+    """Real top-level window for a Tk id (overrideredirect windows have no parent)."""
+    user32 = ctypes.windll.user32
+    user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+    user32.GetAncestor.restype = wintypes.HWND
+    found = user32.GetAncestor(wintypes.HWND(tk_id), GA_ROOT)
+    return int(found or 0) or int(tk_id)
+
+
+def window_box(hwnd: int):
+    """(visible, x, y, width, height) from Windows itself, or None.
+
+    Tk's own x/y can stay stale after a resolution change. The real rect cannot.
+    """
+    if not hwnd:
+        return None
+    user32 = ctypes.windll.user32
+    user32.IsWindow.argtypes = [wintypes.HWND]
+    user32.IsWindow.restype = wintypes.BOOL
+    user32.IsWindowVisible.argtypes = [wintypes.HWND]
+    user32.IsWindowVisible.restype = wintypes.BOOL
+    user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user32.GetWindowRect.restype = wintypes.BOOL
+    handle = wintypes.HWND(hwnd)
+    if not user32.IsWindow(handle):
+        return None
+    rect = wintypes.RECT()
+    if not user32.GetWindowRect(handle, ctypes.byref(rect)):
+        return None
+    return (bool(user32.IsWindowVisible(handle)), int(rect.left), int(rect.top),
+            int(rect.right - rect.left), int(rect.bottom - rect.top))
+
+
+def should_rescue(visible: bool, x: int, y: int, width: int, height: int,
+                  on_monitor: Callable[[int, int], bool] = point_on_a_monitor) -> bool:
+    """True when the user would not be able to see or grab this window."""
+    if not visible or width < MIN_SIDE or height < MIN_SIDE:
+        return True
+    return is_lost(x, y, width, height, on_monitor)
+
+
+def place_topmost(hwnd: int, x: int, y: int, width: int, height: int) -> None:
+    """Move the real window (not only Tk's copy of the position) and keep it on top."""
+    if not hwnd:
+        return
+    user32 = ctypes.windll.user32
+    user32.SetWindowPos.argtypes = [
+        wintypes.HWND, ctypes.c_void_p,
+        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, wintypes.UINT,
+    ]
+    user32.SetWindowPos.restype = wintypes.BOOL
+    user32.SetWindowPos(wintypes.HWND(hwnd), ctypes.c_void_p(HWND_TOPMOST),
+                        int(x), int(y), int(width), int(height),
+                        SWP_SHOWWINDOW | SWP_NOACTIVATE)

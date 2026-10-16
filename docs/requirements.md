@@ -17,6 +17,9 @@
 13. Only one instance runs at a time. Unsupported setups get a plain-English message, never a traceback.
 14. Clawd must never stay off screen: after a resolution/monitor change it returns to the bottom-right corner,
     and launching it again while it runs calls it back into view (BUG-001).
+15. A system-tray icon stays up for the whole run. Left-click, or right-click > Show Clawd, brings the
+    window back to the bottom-right corner, so a resolution change cannot leave Clawd with no way to find it
+    (BUG-002).
 
 ## How to run
 - Double-click `scripts/install.bat` once (sets up, adds to Startup, starts). Later: `scripts/start-clawd.bat`.

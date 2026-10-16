@@ -27,6 +27,8 @@ If you move the folder later, just run `install.bat` again.
 
 ## Use
 - **Drag** to move. **Click** to poke. **Right-click**: Refresh now / Mute sounds / Quit.
+- Clawd also sits in the **system tray** (the ^ arrow by the clock). Click that icon,
+  or right-click it and choose **Show Clawd**, to bring the window back.
 - Panel shows `Week 20% · goal 16%` and how much room is left before today's checkpoint.
 - Change the daily target, quiet hours, chatter rate, etc. in `clawd_pacer/config.py`.
 
@@ -39,8 +41,11 @@ If you move the folder later, just run `install.bat` again.
 | Can't reach Claude right now | Internet is down or Claude is having issues. It retries every 5 minutes. |
 
 ## Can't find Clawd?
-Double-click `scripts\start-clawd.bat`. If Clawd is already running it hops back to the bottom-right corner
-and waves. It also does this by itself within 2 seconds if a resolution or monitor change pushes it off screen.
+Open the system tray (the **^** arrow by the clock) and click the orange Clawd icon,
+or right-click it and choose **Show Clawd**. It hops to the bottom-right corner and waves.
+
+You can also double-click `scripts\start-clawd.bat`. If Clawd is already running, that does the same thing.
+A resolution or monitor change brings it back to that corner on its own.
 
 ## Uninstall
 Right-click Clawd > Quit, run `scripts\install.bat --uninstall`, then delete the folder.
