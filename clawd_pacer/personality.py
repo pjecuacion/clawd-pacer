@@ -65,8 +65,12 @@ class Personality:
         return None
 
     def poke(self) -> Action:
-        """You clicked Clawd. Always answers, even in quiet hours (you asked!)."""
-        return Action(self._say("poke"), "boop", "hop")
+        """You clicked Clawd. Always answers, even in quiet hours (you asked!).
+
+        Asleep (no data) it uses sleepy lines, so it never claims to be counting (BUG-004).
+        """
+        asleep = self.status is None or self.status.mood == "sleepy"
+        return Action(self._say("sleepy" if asleep else "poke"), "boop", "hop")
 
     def _chatter(self) -> Action:
         mood = self.status.mood if self.status else "sleepy"
