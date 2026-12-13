@@ -185,12 +185,15 @@ renews that key; the desktop app renews its own copy somewhere else. Desktop-onl
 - Own separate login, Mac/Linux, renewing the desktop app's login, renewing before expiry.
 
 ## Steps
-- [ ] 0. Experiment (needs your OK, touches your real login; notes go in docs/tasks/lessons.md):
-      with the file's key expired, try `claude auth status` (and similar no-chat commands) and see
-      whether `expiresAt` moves. If yes: approach A. If no: confirm B's answer shape once.
+- [x] 0. Experiment (OK given 2026-12-13; details in docs/tasks/lessons.md):
+      `claude auth status` only reads. `claude doctor` renews the file (about 20 s, no keypress),
+      rotates the refresh key, keeps `mcpOAuth`. The refresh key's own expiry does not move.
+      -> Use approach A with `claude doctor`. Drop approach B: rotation makes its risk real, and
+      A already works. If doctor stops renewing in a later Claude Code, Clawd says what to run.
+      -> Add a second sleepy reason: refresh key expired -> "Run `claude auth login` in a terminal".
 - [ ] 1. `credentials.py`: `load_login()` returns the whole `claudeAiOauth` part; better messages.
-- [ ] 2. `renew.py` (new, small): A = run the command with a timeout, no window;
-      or B = renew request + safe write-back. One job, under 150 lines.
+- [ ] 2. `renew.py` (new, small): run `claude doctor` with a 60 s timeout, no console window
+      (CREATE_NO_WINDOW), Claude env vars removed; then check the expiry moved. Under 150 lines.
 - [ ] 3. `app.get_status`: expired -> renew once -> re-read -> fetch usage.
 - [ ] 4. Sleepy wording: "open Claude Code" -> what actually works; update quips.
 - [ ] 5. BUG-003 test, requirements (req 4), README troubleshooting, changelogs, version 0.5.0.
