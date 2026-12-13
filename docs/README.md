@@ -35,7 +35,9 @@ If you move the folder later, just run `install.bat` again.
 ## Clawd is sleepy?
 | Bubble says | Do this |
 |---|---|
-| Login expired - open Claude Code to wake me | Use Claude Code for a moment; it renews its login. Clawd wakes on the next check (or right-click > Refresh). |
+| Login expired - renewing... | Nothing. Clawd is asking Claude Code to renew the login (about 20 s). |
+| Login expired - run `claude` in a terminal to wake me | Clawd could not renew it (or can't find `claude`). Run `claude` in a terminal once, then right-click > Refresh. |
+| Login ran out - run `claude auth login` in a terminal | The login is too old to renew. Run `claude auth login`, sign in, then right-click > Refresh. |
 | Log into Claude Code with your Pro/Max account | Run `claude` and log in with your subscription. |
 | No weekly limit found - needs a Pro/Max plan | Your account has no weekly limit to pace. |
 | Can't reach Claude right now | Internet is down or Claude is having issues. It retries every 5 minutes. |

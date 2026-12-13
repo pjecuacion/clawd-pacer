@@ -1,2 +1,2 @@
 """Clawd Pacer: a desktop pet that paces weekly Claude usage."""
-__version__ = "0.4.1"
+__version__ = "0.5.0"

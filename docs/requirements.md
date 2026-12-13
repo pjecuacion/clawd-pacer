@@ -6,6 +6,9 @@
 4. Usage is fetched automatically from the Claude usage endpoint using the local Claude Code login.
    - Unofficial endpoint: failures must never crash the app; show a "sleepy" Clawd with a reason.
    - The token is never printed, logged, or sent anywhere except Anthropic's API.
+   - When the login key runs out, Clawd runs `claude doctor` (no chat, no usage) so Claude Code renews
+     its own file. Clawd never writes the login file. A failed renewal is not retried until the file
+     changes; a run-out refresh key asks for `claude auth login` (BUG-003).
 5. Moods: happy (> 5 points under target), ok (within 5), worried (> 5 over), sleepy (no data).
 6. Poll no more than once every 5 minutes; manual refresh via right-click.
 7. No third-party runtime dependencies (stdlib + tkinter only).

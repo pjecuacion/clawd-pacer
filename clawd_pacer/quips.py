@@ -25,7 +25,7 @@ QUIPS = {
     ],
     "sleepy": [
         "zzz... can't see your usage right now.",
-        "*yawn* Poke Claude Code and I'll wake up.",
+        "*yawn* The note under me says how to wake me.",
     ],
     "over_pace": ["Uh-oh, we just went over pace. Deep breaths!"],
     "back_on_pace": ["Back on track! Nice recovery."],

@@ -6,9 +6,10 @@ import tkinter as tk
 from datetime import datetime, timezone
 
 from clawd_pacer.config import POLL_SECONDS
-from clawd_pacer.credentials import CredentialsError, load_token
+from clawd_pacer.credentials import CredentialsError
 from clawd_pacer.personality import Action, Personality
 from clawd_pacer.player import Player
+from clawd_pacer.renew import Renewer
 from clawd_pacer.status import Status, build_status, error_status
 from clawd_pacer.summon import SummonSignal
 from clawd_pacer.tray import TrayActions, TrayIcon
@@ -20,10 +21,10 @@ SUMMON_CHECK_MS = 500
 EVENT_GAP_MS = 3_500     # space out several reactions so each can be read
 
 
-def get_status() -> Status:
-    """One full check: token -> server -> status. Never raises."""
+def get_status(renewer: Renewer) -> Status:
+    """One full check: token (renewed if it ran out) -> server -> status. Never raises."""
     try:
-        usage = fetch_usage(load_token())
+        usage = fetch_usage(renewer.fresh_token())
     except (CredentialsError, UsageError) as e:
         return error_status(str(e))
     return build_status(usage, datetime.now(timezone.utc))
@@ -33,6 +34,7 @@ class App:
     def __init__(self, summon: SummonSignal):
         rng = random.Random()
         self.summon = summon
+        self.renewer = Renewer()
         self.root = tk.Tk()
         self.results: "queue.Queue[Status]" = queue.Queue()
         self.personality = Personality(rng)
@@ -48,7 +50,7 @@ class App:
         self._apply_status(error_status("checking..."))
 
     def refresh(self) -> None:
-        threading.Thread(target=lambda: self.results.put(get_status()),
+        threading.Thread(target=lambda: self.results.put(get_status(self.renewer)),
                          daemon=True).start()
 
     def _set_mute(self, muted: bool) -> None:
