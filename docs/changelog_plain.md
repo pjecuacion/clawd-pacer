@@ -1,5 +1,12 @@
 # Changelog (plain)
 
+## [0.5.0] - 2026-12-13
+### Added
+- Clawd now wakes itself up when its login runs out. It quietly asks Claude Code to renew the login,
+  so you no longer need to open a terminal every few hours if you only use the Claude desktop app.
+### Changed
+- Sleepy messages now say exactly what to run when Clawd can't fix the login by itself.
+
 ## [0.4.1] - 2026-12-13
 ### Fixed
 - Clicking a sleeping Clawd no longer gives awake lines like "Still here, still counting." or

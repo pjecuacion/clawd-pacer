@@ -1,5 +1,18 @@
 # Changelog (technical)
 
+## [0.5.0] - 2026-12-13
+- Files added: clawd_pacer/renew.py (Renewer, clean_env, find_claude, run_quietly),
+  tests/bugs/BUG-003-stale-login.test.py, tests/unit/login-renew.test.py.
+- Files changed: credentials.py (LoginExpired subclass; load_token(path, now_ms) checks
+  refreshTokenExpiresAt first -> FULL_LOGIN_HINT), app.py (get_status(renewer); App owns one Renewer),
+  __main__.py (--check builds a Renewer), usage_client.py (401/403 hint), quips.py (sleepy line).
+- Renewal: expired accessToken -> run `<claude> doctor` (stdin/out/err DEVNULL, 60 s timeout,
+  CREATE_NO_WINDOW, CLAUDE*/ANTHROPIC*/USE_*_OAUTH env vars removed) -> re-read the file.
+  If still expired, remember the file's mtime and do not run it again until the mtime changes.
+  A lock serialises the poll thread and a right-click Refresh.
+- API change: app.get_status() now needs a Renewer argument.
+- Migration: none. Quit and restart Clawd to pick it up.
+
 ## [0.4.1] - 2026-12-13
 - Files changed: clawd_pacer/personality.py (poke() picks the "sleepy" quip category when the
   status is sleepy or None; sound "boop" and pose "hop" unchanged).

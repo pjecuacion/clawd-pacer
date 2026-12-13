@@ -46,7 +46,7 @@ def fetch_usage(token: str, url: str = USAGE_URL, timeout: float = 10) -> Usage:
             return parse_usage(json.load(resp))
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):
-            raise UsageError("Login expired - open Claude Code to wake me") from e
+            raise UsageError("Login expired - run `claude auth login` in a terminal") from e
         raise UsageError(f"Server said HTTP {e.code}") from e
     except (urllib.error.URLError, TimeoutError, ValueError) as e:
         raise UsageError("Can't reach Claude right now") from e

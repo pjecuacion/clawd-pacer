@@ -20,7 +20,8 @@ def _fail(message: str) -> None:
 def main() -> None:
     if "--check" in sys.argv:
         from clawd_pacer.app import get_status
-        s = get_status()
+        from clawd_pacer.renew import Renewer
+        s = get_status(Renewer())
         print(f"[{s.mood}] {s.line1} | {s.line2}")
         return
     problem = unsupported_reason() or tkinter_missing()

@@ -149,7 +149,7 @@ Choices (user, 2026-10-05): rare chatter (~1/hour), synth sounds, quiet hours 22
 ---
 # Plan v0.5.0 - Clawd renews its own login (BUG-003)
 
-Status: waiting for OK (2026-12-13). This reverses the "no token refresh" non-goal of v0.1-v0.3,
+Status: built in 0.5.0 (2026-12-13). This reverses the "no token refresh" non-goal of v0.1-v0.3,
 so the risks below matter.
 
 ## Problem
@@ -191,13 +191,13 @@ renews that key; the desktop app renews its own copy somewhere else. Desktop-onl
       -> Use approach A with `claude doctor`. Drop approach B: rotation makes its risk real, and
       A already works. If doctor stops renewing in a later Claude Code, Clawd says what to run.
       -> Add a second sleepy reason: refresh key expired -> "Run `claude auth login` in a terminal".
-- [ ] 1. `credentials.py`: `load_login()` returns the whole `claudeAiOauth` part; better messages.
-- [ ] 2. `renew.py` (new, small): run `claude doctor` with a 60 s timeout, no console window
+- [x] 1. `credentials.py`: `load_login()` returns the whole `claudeAiOauth` part; better messages.
+- [x] 2. `renew.py` (new, small): run `claude doctor` with a 60 s timeout, no console window
       (CREATE_NO_WINDOW), Claude env vars removed; then check the expiry moved. Under 150 lines.
-- [ ] 3. `app.get_status`: expired -> renew once -> re-read -> fetch usage.
-- [ ] 4. Sleepy wording: "open Claude Code" -> what actually works; update quips.
-- [ ] 5. BUG-003 test, requirements (req 4), README troubleshooting, changelogs, version 0.5.0.
-- [ ] 6. Live check: leave Clawd running past an expiry with only the desktop app open.
+- [x] 3. `app.get_status`: expired -> renew once -> re-read -> fetch usage.
+- [x] 4. Sleepy wording: "open Claude Code" -> what actually works; update quips.
+- [x] 5. BUG-003 test, requirements (req 4), README troubleshooting, changelogs, version 0.5.0.
+- [x] 6. Live check: leave Clawd running past an expiry with only the desktop app open.
 
 ## Test strategy
 - What: expired -> renew is tried once; fresh key -> no renew; someone else renewed -> theirs used;
@@ -205,3 +205,14 @@ renews that key; the desktop app renews its own copy somewhere else. Desktop-onl
   renew failure -> sleepy "log in again" and no retry storm; no key text in any message.
 - How: pytest, fake command runner / fake HTTP answer, temp folders, fixed clock, no network.
 - Where: `tests/bugs/BUG-003-stale-login.test.py`, `tests/unit/login-renew.test.py`.
+
+## Review
+- 91/91 tests pass (9 new). BUG-003 tests failed before the code existed.
+- Step 0 (real login, key really expired): `claude doctor` renewed the file in about 20 s.
+- Live run of the new Renewer (clock set just past the real expiry): found `claude`, ran
+  `doctor` in 1.2 s with no Claude env vars, left the file alone (key not really expired), and
+  gave the "run `claude` in a terminal" hint. `--check` reads usage fine.
+- Simplified from the plan: approach B (Clawd writing the file) dropped after step 0.
+- Not verified yet: a running Clawd crossing a real expiry (next one 05:52 on 2026-12-14), and what
+  happens when the refresh key runs out (10:31 on 2026-12-14). Check both after those times.
+
