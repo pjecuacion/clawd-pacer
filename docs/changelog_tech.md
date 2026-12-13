@@ -1,5 +1,11 @@
 # Changelog (technical)
 
+## [0.4.1] - 2026-12-13
+- Files changed: clawd_pacer/personality.py (poke() picks the "sleepy" quip category when the
+  status is sleepy or None; sound "boop" and pose "hop" unchanged).
+- Files added: tests/bugs/BUG-004-sleepy-poke.test.py, docs/bugs/BUG-003.md, docs/bugs/BUG-004.md.
+- Migration: none. Quit and restart Clawd to pick it up.
+
 ## [0.4.0] - 2026-10-16
 - Files added: clawd_pacer/tray.py (TrayIcon via Shell_NotifyIconW, no extra packages),
   tests/unit/tray-menu.test.py, docs/bugs/BUG-002.md

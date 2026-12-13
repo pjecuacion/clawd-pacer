@@ -1,5 +1,10 @@
 # Changelog (plain)
 
+## [0.4.1] - 2026-12-13
+### Fixed
+- Clicking a sleeping Clawd no longer gives awake lines like "Still here, still counting." or
+  "0% this week". It now gives a sleepy line instead.
+
 ## [0.4.0] - 2026-10-16
 ### Added
 - Clawd now sits in the system tray (the ^ arrow by the clock). Click the icon, or right-click it

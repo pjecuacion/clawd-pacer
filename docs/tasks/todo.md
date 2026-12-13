@@ -145,3 +145,60 @@ Choices (user, 2026-10-05): rare chatter (~1/hour), synth sounds, quiet hours 22
 ## Review
 - 71/71 tests pass. Live check: off-screen window returned in < 3 s; relaunch summoned it.
 - Not verified: an actual resolution change (simulated by moving the window off screen instead).
+
+---
+# Plan v0.5.0 - Clawd renews its own login (BUG-003)
+
+Status: waiting for OK (2026-12-13). This reverses the "no token refresh" non-goal of v0.1-v0.3,
+so the risks below matter.
+
+## Problem
+Clawd reads the login key from `~/.claude/.credentials.json`. Only the terminal `claude` program
+renews that key; the desktop app renews its own copy somewhere else. Desktop-only users get
+"Login expired" a few hours after their last terminal session (BUG-003).
+
+## Approach (cheapest and safest first)
+- **A. Let Claude Code renew its own file.** When the key has run out, Clawd quietly runs a cheap
+  `claude` command (no chat, no usage) that makes Claude Code renew and save the key itself.
+  Claude Code then keeps its own lock and file format, so Clawd never writes the file.
+  Works only if such a command exists: step 0 finds out.
+- **B. Fallback: Clawd renews it itself.** POST the refresh key to
+  `https://platform.claude.com/v1/oauth/token` (found in the Claude Code program), then write the
+  new key, refresh key and expiry back into the same file:
+  - Re-read the file just before renewing; if someone else already renewed, use theirs.
+  - Renew only after the key has run out (not early), so Clawd and Claude Code rarely overlap.
+  - Change only `claudeAiOauth`; keep `mcpOAuth` and every other part exactly as it was.
+  - Write to a temp file, then swap it in, so the file is never half-written.
+- Either way: at most one try per 5-minute check; if renewal fails, Clawd sleeps with
+  "Log in again: run `claude` in a terminal" and does not retry until the file changes.
+- No other approach: Clawd having its own separate login (own browser sign-in) avoids sharing the
+  file, but means a sign-in step for every user and much more code. Not now.
+
+## Risks
+- **B can log you out of terminal Claude Code.** If the refresh key changes on every renewal and
+  Claude Code renews at the same moment, one side keeps a dead key and must log in again.
+  Mitigations above make this rare, not impossible. Fix if it happens: run `claude` and log in.
+- Unofficial: the renew address or answer may change. Failure = sleepy Clawd, never a crash.
+- The keys are never printed, logged, or sent anywhere but Anthropic (requirement 4 still holds).
+
+## Non-goals
+- Own separate login, Mac/Linux, renewing the desktop app's login, renewing before expiry.
+
+## Steps
+- [ ] 0. Experiment (needs your OK, touches your real login; notes go in docs/tasks/lessons.md):
+      with the file's key expired, try `claude auth status` (and similar no-chat commands) and see
+      whether `expiresAt` moves. If yes: approach A. If no: confirm B's answer shape once.
+- [ ] 1. `credentials.py`: `load_login()` returns the whole `claudeAiOauth` part; better messages.
+- [ ] 2. `renew.py` (new, small): A = run the command with a timeout, no window;
+      or B = renew request + safe write-back. One job, under 150 lines.
+- [ ] 3. `app.get_status`: expired -> renew once -> re-read -> fetch usage.
+- [ ] 4. Sleepy wording: "open Claude Code" -> what actually works; update quips.
+- [ ] 5. BUG-003 test, requirements (req 4), README troubleshooting, changelogs, version 0.5.0.
+- [ ] 6. Live check: leave Clawd running past an expiry with only the desktop app open.
+
+## Test strategy
+- What: expired -> renew is tried once; fresh key -> no renew; someone else renewed -> theirs used;
+  write-back keeps `mcpOAuth` and all other parts byte-for-byte; half-written file never seen;
+  renew failure -> sleepy "log in again" and no retry storm; no key text in any message.
+- How: pytest, fake command runner / fake HTTP answer, temp folders, fixed clock, no network.
+- Where: `tests/bugs/BUG-003-stale-login.test.py`, `tests/unit/login-renew.test.py`.
