@@ -213,6 +213,14 @@ renews that key; the desktop app renews its own copy somewhere else. Desktop-onl
   `doctor` in 1.2 s with no Claude env vars, left the file alone (key not really expired), and
   gave the "run `claude` in a terminal" hint. `--check` reads usage fine.
 - Simplified from the plan: approach B (Clawd writing the file) dropped after step 0.
-- Not verified yet: a running Clawd crossing a real expiry (next one 05:52 on 2026-12-14), and what
-  happens when the refresh key runs out (10:31 on 2026-12-14). Check both after those times.
+- Checked 2026-12-14 11:00 (unattended run):
+  - 05:52 expiry: NOT tested with 0.5.0. The running Clawd was still the old version (started
+    21:28 on 12-13). The login was renewed at about 05:47 by the user's own `claude -p` runs,
+    not by Clawd. New login key lasts to 13:47:54.
+  - 10:31 refresh key time: passed, and its time did not move. No Claude-login renewal has been
+    tried since (the 10:35 file change was an MCP login), so whether renewal still works after it
+    is unknown until 13:47.
+  - Found BUG-005: with a working login key and a passed refresh key time, 0.5.0 `--check` says
+    "Login ran out - run `claude auth login`" though usage reads fine with that key.
+  - Tests: 91/91 pass.
 
